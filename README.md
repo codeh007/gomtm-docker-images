@@ -27,6 +27,8 @@ The base image is intentionally generic:
 - Docker CLI and Compose plugin
 - VNC/Xvfb/browser support packages
 - OpenClaw CLI
+- OpenAI Codex CLI
+- Hermes Agent CLI
 
 It does not include gomtm application source, gomtm server entrypoints, service-specific secrets, or app runtime data.
 
@@ -34,7 +36,7 @@ It does not include gomtm application source, gomtm server entrypoints, service-
 
 ```bash
 docker build -t gitgit188/gomtm:local .
-docker run --rm gitgit188/gomtm:local bash -lc 'node --version && go version && uv --version && docker --version'
+docker run --rm gitgit188/gomtm:local bash -lc 'node --version && go version && uv --version && docker --version && codex --version && hermes --version && command -v hermes-agent'
 ```
 
 ## Use as a base image

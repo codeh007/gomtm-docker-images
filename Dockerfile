@@ -9,6 +9,8 @@ ARG NODE_VERSION=26.2.0
 ARG GO_VERSION=1.26.2
 ARG NVM_VERSION=0.40.4
 ARG OPENCLAW_VERSION=latest
+ARG CODEX_VERSION=latest
+ARG HERMES_AGENT_VERSION=latest
 
 ENV DEBIAN_FRONTEND=noninteractive \
     SHELL=/bin/bash \
@@ -19,6 +21,8 @@ ENV DEBIAN_FRONTEND=noninteractive \
     GOROOT=/usr/local/go \
     NVM_DIR=/usr/local/nvm \
     UV_INSTALL_DIR=/usr/local/bin \
+    UV_TOOL_BIN_DIR=/usr/local/bin \
+    UV_TOOL_DIR=/opt/uv-tools \
     GOTOOLCHAIN=go1.26.2+auto
 
 ENV PATH="/usr/local/nvm/versions/node/v${NODE_VERSION}/bin:/usr/local/go/bin:/go/bin:/home/${USERNAME}/.local/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin"
@@ -122,12 +126,18 @@ RUN curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/v${NVM_VERSION}/ins
     && nvm use default \
     && npm install -g npm@latest \
     && if [ "${OPENCLAW_VERSION}" = "latest" ]; then npm install -g openclaw; else npm install -g "openclaw@${OPENCLAW_VERSION}"; fi \
+    && if [ "${CODEX_VERSION}" = "latest" ]; then npm install -g @openai/codex; else npm install -g "@openai/codex@${CODEX_VERSION}"; fi \
     && node --version \
-    && npm --version
+    && npm --version \
+    && codex --version
 
 RUN curl -LsSf https://astral.sh/uv/install.sh | sh \
     && chmod 0755 /usr/local/bin/uv /usr/local/bin/uvx \
-    && uv --version
+    && mkdir -p "$UV_TOOL_BIN_DIR" "$UV_TOOL_DIR" \
+    && if [ "${HERMES_AGENT_VERSION}" = "latest" ]; then uv tool install --upgrade "hermes-agent[all]"; else uv tool install --upgrade "hermes-agent[all]==${HERMES_AGENT_VERSION}"; fi \
+    && uv --version \
+    && hermes --version \
+    && command -v hermes-agent
 
 WORKDIR /workspace
 USER ${USERNAME}
